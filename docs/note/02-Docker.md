@@ -154,7 +154,7 @@ volumes:
 - Flink checkpoint：`./flink/checkpoints:/opt/flink/checkpoints`
 
 **这个不对称直接决定了 `docker compose down -v` 的破坏面**：`-v` 只删命名卷，
-所以它删的恰好是 Doris 那一层（ODS 10 + DWD 7 + DWS 6 + ADS 7 张表），
+所以它删的恰好是 Doris 那一层（ODS 10 + DIM 5 + DWD 2 + DWS 6 + ADS 7 张表），
 MySQL / Kafka 的 bind mount 反而活着。
 
 ### 2.3 用 `docker cp` 提交作业，而不是挂载

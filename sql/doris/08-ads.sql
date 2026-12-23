@@ -1,8 +1,8 @@
 -- =============================================================================
--- 07-ads.sql —— ADS 应用层 7 张表
+-- 08-ads.sql —— ADS 应用层 7 张表
 -- -----------------------------------------------------------------------------
 -- 执行：MSYS_NO_PATHCONV=1 docker exec -i rt-doris-fe \
---         mysql -h127.0.0.1 -P9030 -uroot < sql/doris/07-ads.sql
+--         mysql -h127.0.0.1 -P9030 -uroot < sql/doris/08-ads.sql
 --
 -- =============================================================================
 -- ADS 的定位：不是「再汇总一次」，而是「按大屏组件切成形状」
@@ -11,7 +11,7 @@
 -- ADS 反过来，一张表就对一个大屏组件，字段就是前端要绑定的字段。具体差别：
 --
 --   * 派生指标在这层算：客单价、件单价、运费占比、环节转化率、占比、排名。
---     DWS 刻意不存率值（见 05-dws.sql 头部第 3 条），因为率值不可加，
+--     DWS 刻意不存率值（见 06-dws.sql 头部第 3 条），因为率值不可加，
 --     一旦落表就会被下游 SUM 出假指标。ADS 是链路终点，没人再往下加，才算。
 --   * 排名（rank_no）在这层算。DWS 存全量维度值，ADS 带上名次，前端不用排。
 --   * 字段名对齐大屏的语义（如 `cum_gmv` 是「今日累计」，前端直接画曲线）。
@@ -36,8 +36,8 @@
 --      数据就变一次。Doris 侧一条 INSERT ... SELECT 就是一次刷新，重跑任意次
 --      结果一致，这比再加一层流更简单也更好验证。
 --
--- 刷新脚本：sql/doris/08-ads-refresh.sql（幂等，可随时重跑）
--- 验收脚本：sql/doris/09-ads-verify.sql
+-- 刷新脚本：sql/doris/09-ads-refresh.sql（幂等，可随时重跑）
+-- 验收脚本：sql/doris/10-ads-verify.sql
 --
 -- =============================================================================
 -- 去重指标（UV / buyer_cnt）不可加，这决定了哪些表能从 DWS 派生
@@ -73,7 +73,7 @@ USE `realtime_dw`;
 -- `buyer_cnt` / `pay_user_cnt` 保留分钟级去重值，**跨分钟不可加**。
 -- 要「今日买家数」只有一个办法：查 dwd_trade_order_detail 做日粒度去重：
 --   SELECT COUNT(DISTINCT customer_unique_id) FROM dwd_trade_order_detail WHERE dt = ?
--- 这跟 DWS 层 order_cnt 跨维度不可加是同一类陷阱（见 05-dws.sql 第 2 条注释）。
+-- 这跟 DWS 层 order_cnt 跨维度不可加是同一类陷阱（见 06-dws.sql 第 2 条注释）。
 CREATE TABLE IF NOT EXISTS `ads_realtime_overview` (
   `dt`              DATE          NOT NULL COMMENT '下单日期',
   `minute`          VARCHAR(5)    NOT NULL COMMENT 'HH:mm 分钟桶',

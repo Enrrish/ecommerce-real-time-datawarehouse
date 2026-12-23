@@ -24,7 +24,7 @@ Doris 查询变慢翻 `16`。
                                                                                   │
   ┌──────── 交易流（状态）────────┐                                              ▼
   MySQL 8.0.36 (binlog ROW/FULL) ──binlog──▶ Flink CDC ──▶ Flink SQL ──▶ Apache Doris 2.1.11
-  Olist 9 张业务表                           (01/02/03/05)    (06/07/09)      ODS 10 → DWD 7 → DWS 6 → ADS 7
+  Olist 9 张业务表                           (01/02/03/05)    (06/07/09)      ODS 10 → DIM 5 / DWD 2 → DWS 6 → ADS 7
                                                                                   │
                                              Python 大屏后端 (http.server) ◀──────┘ MySQL 协议 :9030
                                                         │
@@ -69,7 +69,7 @@ Doris 查询变慢翻 `16`。
 
 | # | 篇目 | 一句话 | 本项目用在哪 |
 | --- | --- | --- | --- |
-| 14 | [Apache Doris](14-Apache-Doris.md) | FE/BE 架构、端口、查询入口 | 四层 30 张表都在这一个库里 |
+| 14 | [Apache Doris](14-Apache-Doris.md) | FE/BE 架构、端口、查询入口 | 五层 30 张表都在这一个库里 |
 | 15 | [Doris 数据模型](15-Doris-数据模型.md) | UNIQUE / AGGREGATE / DUPLICATE、Key 前缀 | 全库统一 UNIQUE + Merge-on-Write |
 | 16 | [Doris 分区、分桶与 Compaction](16-Doris-分区-分桶与-Compaction.md) | 分区裁剪、tablet、版本、compaction | 静态分区保历史；版本积压 4,434 → 查询 28 秒 |
 | 17 | [Stream Load 与 Doris Sink](17-Stream-Load-与-Doris-Sink.md) | 导入事务、flush 策略、版本生成 | sink 10s 一批，环形缓冲死锁现场 |
@@ -78,7 +78,7 @@ Doris 查询变慢翻 `16`。
 
 | # | 篇目 | 一句话 | 本项目用在哪 |
 | --- | --- | --- | --- |
-| 18 | [实时数仓分层建模](18-实时数仓分层建模.md) | ODS/DWD/DWS/ADS 职责与流批边界 | 10 / 7 / 6 / 7 张表，每层 diff 全 0 |
+| 18 | [实时数仓分层建模](18-实时数仓分层建模.md) | ODS/DIM/DWD/DWS/ADS 职责与流批边界 | 10 / 5 / 2 / 6 / 7 张表，每层 diff 全 0 |
 | 19 | [维度建模与拉链表](19-维度建模与拉链表.md) | 星型、SCD2、代理键、退化维 | `dim_user_zip` 96,096 人；`dim_geo` 19,015 |
 | 20 | [指标口径设计](20-指标口径设计.md) | GMV、漏斗、迟到率、可加性 | GMV 15,843,553.24；7.91% 迟到率 |
 | 21 | [数据质量与一致性校验](21-数据质量与一致性校验.md) | diff、幂等重放、脏数据、正向对照 | 逐表 diff 全 0；注入 5% 却报 66.67% 的排查 |

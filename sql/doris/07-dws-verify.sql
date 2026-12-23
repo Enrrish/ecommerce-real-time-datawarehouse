@@ -1,8 +1,8 @@
 -- =============================================================================
--- 06-dws-verify.sql —— P5 验收：DWS 6 张表 vs DWD 明细重算
+-- 07-dws-verify.sql —— P5 验收：DWS 6 张表 vs DWD 明细重算
 -- -----------------------------------------------------------------------------
 -- 执行：MSYS_NO_PATHCONV=1 docker exec -i rt-doris-fe \
---         mysql -h127.0.0.1 -P9030 -uroot < sql/doris/06-dws-verify.sql
+--         mysql -h127.0.0.1 -P9030 -uroot < sql/doris/07-dws-verify.sql
 --
 -- 验收标准：除 `payment_1d` 的三项（口径本就不同，见下）外，所有 diff 必须是 0。
 --

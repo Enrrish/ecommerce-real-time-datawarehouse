@@ -140,13 +140,14 @@ FE 会按固定间隔重试（默认 90 秒左右），成功后打一条
 ```
 realtime_dw
  ├─ ODS  10 张（贴源，全量 UNIQUE，不分区）
- ├─ DWD   7 张（宽表 + 5 张维表，按 dt 静态分区）
+ ├─ DIM   5 张（维表，全量覆盖 + 2 张 SCD2 拉链，不分区）
+ ├─ DWD   2 张（交易宽表 + 行为明细，按 dt 静态分区）
  ├─ DWS   6 张（分钟/日粒度聚合，UNIQUE Merge-on-Write）
  └─ ADS   7 张（大屏直读，INSERT OVERWRITE 刷新）
 ```
 
-`sql/doris/*.sql` 里共 **30 条建表语句**（ODS 10 + DWD 7 + DWS 6 + ADS 7）。
-四层都用同一个库，靠表名前缀区分 —— 换来的是"一条 SQL 能跨层 join"，
+`sql/doris/*.sql` 里共 **30 条建表语句**（ODS 10 + DIM 5 + DWD 2 + DWS 6 + ADS 7）。
+五层都用同一个库，靠表名前缀区分 —— 换来的是"一条 SQL 能跨层 join"，
 代价是没有物理隔离（生产上通常按层分库）。
 
 ### 2.3 连库方式

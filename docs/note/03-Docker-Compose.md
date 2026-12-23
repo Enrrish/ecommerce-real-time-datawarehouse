@@ -253,7 +253,7 @@ FLINK_TM_MEM_LIMIT=3840m docker compose --profile compute up -d flink-tm
 
 因为只有 BE 用命名卷，`-v` 删的恰好是 Doris 的整个 storage：
 
-- ODS 10 张表、DWD 7 张、DWS 6 张、ADS 7 张全部消失
+- ODS 10 张表、DIM 5 张、DWD 2 张、DWS 6 张、ADS 7 张全部消失
 - 恢复要重跑 41 万行 CDC 快照（1~2 分钟）+ 9 张 ODS 全量（更久）+ 所有验收数字重对
 
 `scripts/stop.sh` 的三个分支**都不带 `-v`**，`--purge` 也只是 `compose down`，

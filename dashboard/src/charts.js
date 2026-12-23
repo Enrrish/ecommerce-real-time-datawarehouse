@@ -255,7 +255,7 @@ function bubbleMap(el, states) {
   const iw = w - pad.l - pad.r;
   const ih = h - pad.t - pad.b;
 
-  // 巴西经纬度边界（与 08-ads-refresh.sql 里过滤越界点用的是同一组数字）
+  // 巴西经纬度边界（与 09-ads-refresh.sql 里过滤越界点用的是同一组数字）
   const LNG0 = -74, LNG1 = -34, LAT0 = 6, LAT1 = -34;
 
   // 等比例投影：经度 40° × 纬度 40°，取较小的缩放比，保证国土不被拉变形

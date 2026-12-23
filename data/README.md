@@ -61,7 +61,7 @@ EOF
 | `olist_customers_dataset.csv` | 99,441 | 8.6 MB | 客户与地理位置 |
 | `olist_products_dataset.csv` | 32,951 | 2.3 MB | 商品，含类目与尺寸重量 |
 | `olist_sellers_dataset.csv` | 3,095 | 171 KB | 卖家与地理位置 |
-| `olist_geolocation_dataset.csv` | 1,000,163 | 58 MB | 邮编经纬度映射（DWD 维表） |
+| `olist_geolocation_dataset.csv` | 1,000,163 | 58 MB | 邮编经纬度映射（DIM 维表） |
 | `product_category_name_translation.csv` | 71 | 2.6 KB | 葡萄牙语类目名 → 英文（末行无换行，`wc -l` 会少算 1） |
 | **合计** | **1,550,922** | **121 MB** | 与 `sql/mysql/02-verify.sql` 的期望值一致 |
 

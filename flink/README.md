@@ -20,8 +20,8 @@ flink/
 └── jobs/                        # 空。早期规划的目录名，已由 sql/ 取代，保留占位
 ```
 
-`sql/doris/04-dwd-load.sql` 不在这个目录里 —— 它是**在 Doris 侧跑的批处理 SQL**，
-负责 5 张维表的一次性装载，不经过 Flink。分层依据见文末「P4 实测结论」。
+`sql/doris/03-dim.sql`（建表）与 `sql/doris/04-dim-load.sql`（装载）不在这个目录里 ——
+它们负责 DIM 维度层 5 张维表，是**在 Doris 侧跑的批处理 SQL**，不经过 Flink。分层依据见文末「P4 实测结论」。
 
 **为什么按「批」分文件而不是一表一文件**：10 张 ODS 表分 4 个文件，一次 `submit-sql.sh` 提交
 一批。理由不是省事，而是 slot —— 单 TM 的 slot 数是固定的，一次提交 5 个作业便于观察
@@ -191,8 +191,8 @@ DWD 是第一次遇到 **join** 的层，和 ODS 的单流同步是两类问题�
    但要注意它是**订单行粒度**：`orders` 里 775 个没有明细的订单（603 unavailable + 164 canceled）
    不会进宽表，所以订单数、支付总额这类指标必须从 `orders` / `order_payments` 取。
 4. **维表不走流式 SCD2。** `LAG` 是 OVER 聚合、吃不了 CDC changelog；lookup join 在
-   24.0.1 上认证链路走不通。维表是一次性加载的静态历史，用 Doris 批处理
-   （`sql/doris/04-dwd-load.sql`）更短更好验证。
+   24.0.1 上认证链路走不通。维表是一次性加载的静态历史，独立成 DIM 层后用 Doris 批处理
+   （`sql/doris/03-dim.sql` 建表、`04-dim-load.sql` 装载）更短更好验证。
 
 ## P5 实测结论（写给 P6 的自己）
 
@@ -222,7 +222,7 @@ DWS 是第一次做**多层聚合**的层，实跑下来推翻了三处原设计
 ## P6 实测结论（写给 P7 的自己）
 
 **ADS 没有新增任何 Flink 作业。** 6 张表全部由 Doris 侧 `INSERT OVERWRITE` 从 DWS/DWD
-派生（`sql/doris/08-ads-refresh.sql`）。不是偷懒：4 slots 已被常驻作业占满，且 ADS 服务的
+派生（`sql/doris/09-ads-refresh.sql`）。不是偷懒：4 slots 已被常驻作业占满，且 ADS 服务的
 是「看板刷新」这个动作，不是每来一条数据就变一次 —— 批语义本来就对。这也是本层唯一
 一次「不起流作业」的选择，P7 如果要做秒级跳动的大屏，得回到这里重新决策。
 
@@ -248,7 +248,7 @@ DWS 是第一次做**多层聚合**的层，实跑下来推翻了三处原设计
 2. **`ads_funnel_1d` 是唯一不回 DWS 的 ADS 表**，直接读 DWD 明细重算 UV —— 因为
    小时 UV 不可加（同一用户 10:30 浏览、11:10 加购会在两行各算一次）。22,004 行的
    扫描换一个不会算错的 UV，这个交换没有犹豫余地。
-3. **验收要跑三份**：`06-dws-verify.sql`（DWS vs DWD）、`09-ads-verify.sql`
+3. **验收要跑三份**：`07-dws-verify.sql`（DWS vs DWD）、`10-ads-verify.sql`
    （ADS vs 上游 + 派生指标定义）、`collect-pipeline-health.sh`（链路健康度）。
    只跑前两份只能证明数字对，证明不了「链路还活着」。
 

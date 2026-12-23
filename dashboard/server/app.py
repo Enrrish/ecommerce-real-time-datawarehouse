@@ -143,7 +143,7 @@ def _run_funnel_refresh() -> None:
 def _run_full_refresh() -> None:
     # 顺序固定为 FUNNEL → OVERVIEW，与上面两个函数的获取顺序一致，避免死锁
     with FUNNEL_LOCK, OVERVIEW_LOCK:
-        _run_sql_file("sql/doris/08-ads-refresh.sql")
+        _run_sql_file("sql/doris/09-ads-refresh.sql")
 
 
 def _run_sql_file(rel: str) -> None:

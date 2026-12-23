@@ -168,7 +168,7 @@ DWS 表最大 8.8 万行，MoW 的读路径与 AGGREGATE 差别可以忽略。
 | ODS | `ods_geolocation` | `id`（代理键） | 坐标点 |
 | ODS | `ods_user_event` | `event_id, dt` | 事件 |
 | DWD | `dwd_trade_order_detail` | `order_id, order_item_id, dt` | 订单行 |
-| DWD | `dim_user_zip` | `customer_unique_id, start_date` | 用户版本 |
+| DIM | `dim_user_zip` | `customer_unique_id, start_date` | 用户版本 |
 | DWS | `dws_trade_overview_1m` | `dt, minute` | 分钟 |
 | DWS | `dws_traffic_funnel_1h` | `dt, hour, step` | 小时 × 漏斗级 |
 | ADS | `ads_order_stream` | `order_id` | 订单 |

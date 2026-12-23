@@ -1,5 +1,5 @@
 -- =============================================================================
--- 04-dwd-load.sql —— DWD 层的「离线初始化」装载
+-- 04-dim-load.sql —— DIM 维度的「离线初始化」装载
 -- -----------------------------------------------------------------------------
 -- 为什么有些维表用 Doris SQL 而不是 Flink SQL：
 --
@@ -13,7 +13,7 @@
 -- 这两步不消耗 Flink slot，先跑完它们，后面 SCD2 维表才有可 join 的对象。
 --
 -- 执行：MSYS_NO_PATHCONV=1 docker exec -i rt-doris-fe \
---         mysql -h127.0.0.1 -P9030 -uroot realtime_dw < sql/doris/04-dwd-load.sql
+--         mysql -h127.0.0.1 -P9030 -uroot realtime_dw < sql/doris/04-dim-load.sql
 -- =============================================================================
 
 USE `realtime_dw`;

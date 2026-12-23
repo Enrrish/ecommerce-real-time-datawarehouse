@@ -80,7 +80,7 @@
 -- 换成「无窗口 GROUP BY 派生列 + upsert 落 Doris」后：
 --   * 迟到多久都能并进它该去的历史分桶，不需要 watermark 参与
 --   * 每个 key 每次下发的是**全量新值**，重放收敛，天然幂等
---   * Doris 侧因此必须用 UNIQUE 模型而不是 AGGREGATE + SUM —— 见 05-dws.sql 开头
+--   * Doris 侧因此必须用 UNIQUE 模型而不是 AGGREGATE + SUM —— 见 06-dws.sql 开头
 --
 -- 代价是失去「窗口关闭」这个语义，迟到数据会让已经展示过的历史分钟数字变大。
 -- 这是正确的行为（补数），不是 bug。

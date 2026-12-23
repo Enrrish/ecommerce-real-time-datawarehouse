@@ -1,6 +1,6 @@
 # 电商实时数仓 · E-Commerce Realtime Data Warehouse
 
-基于 **Kafka + Flink CDC + Flink SQL + Apache Doris** 构建的电商实时数仓，覆盖「业务库 CDC + 埋点日志」双数据源接入、流式 ETL、四层数仓建模（ODS / DWD / DWS / ADS）与实时指标看板。
+基于 **Kafka + Flink CDC + Flink SQL + Apache Doris** 构建的电商实时数仓，覆盖「业务库 CDC + 埋点日志」双数据源接入、流式 ETL、五层数仓建模（ODS / DIM / DWD / DWS / ADS）与实时指标看板。
 
 全链路在 Docker 环境下单机可复现（16GB 内存即可跑通）。
 
@@ -83,7 +83,7 @@ bash scripts/stop.sh
 | --- | --- |
 | 双源接入 | MySQL 业务库走 Flink CDC（binlog），用户行为走进 Kafka |
 | 流式清洗 | Flink SQL 完成去重、脏数据过滤、维表 Join、双时间戳补全 |
-| 分层建模 | Doris 内实现 ODS → DWD → DWS → ADS，明细与汇总分离 |
+| 分层建模 | Doris 内实现 ODS → DIM / DWD → DWS → ADS，维度、明细与汇总分离 |
 | 一致性保障 | 主键幂等 + Checkpoint + Doris 两阶段提交，端到端精确一次 |
 | 指标可解释 | 每个指标有唯一定义与口径文档，避免同名不同义 |
 
@@ -109,7 +109,8 @@ flowchart LR
 
     subgraph OLAP["Doris（存储与查询）"]
         ODS["ODS<br/>贴源 + binlog 元信息"]
-        DWD["DWD<br/>明细宽表 / SCD2 拉链"]
+        DIM["DIM<br/>维度层 5 张表"]
+        DWD["DWD<br/>明细事实 2 张"]
         DWS["DWS<br/>分钟 · 小时 · 日汇总"]
         ADS["ADS<br/>指标应用层"]
     end
@@ -122,17 +123,19 @@ flowchart LR
     FLINK --> DWD
     FLINK --> DWS
     ODS -. 下游作业读取 .-> DWD
+    ODS -. Doris 批处理装载 .-> DIM
     DWD -. 下游作业读取 .-> DWS
     DWS -. SQL 全量刷新 .-> ADS
     ADS --> DASH
 ```
 
 > 实线 = Flink SQL 写入；虚线 = 读出上游表再加工。**ODS / DWD / DWS 三层是 Flink 算完写进
-> Doris 的，ADS 是唯一例外** —— 它在 Doris 内部用 `INSERT OVERWRITE` 从 DWS 全量刷新
-> （`sql/doris/08-ads-refresh.sql`），不起 Flink 作业。原因很实际：4 个 slot 已被常驻作业
-> 占满，而 ADS 是「整表可重建」的小表（最大 9.8 万行），全量刷比重建一条增量流简单得多。
-> 除此之外 Doris 不做层间加工（没有物化视图链、没有定时调度），所以「改一行 MySQL 到
-> 大屏变化」依然只需一条流，不依赖任何离线任务。
+> Doris 的；DIM 与 ADS 是例外** —— DIM 的 5 张表由 Doris 侧 `04-dim-load.sql` 批处理装载
+> （全部来自 ODS 或日历生成，数据是静态历史，不起 Flink 作业）；ADS 在 Doris 内部用
+> `INSERT OVERWRITE` 从 DWS 全量刷新（`sql/doris/09-ads-refresh.sql`）。原因很实际：
+> 4 个 slot 已被常驻作业占满，而 ADS 是「整表可重建」的小表（最大 9.8 万行）。
+> 除此之外 Doris 不做层间加工（没有物化视图链、没有定时调度），DIM 装载也是一次性的，
+> 所以「改一行 MySQL 到大屏变化」依然只需一条流，不依赖任何离线任务。
 
 ---
 
@@ -146,7 +149,7 @@ flowchart LR
 | Flink CDC | **3.2.1** | MySQL binlog 实时捕获（+ JDBC 驱动 8.0.27，需单独放） |
 | Flink Kafka Connector | **3.1.0-1.18** | 埋点日志消费 |
 | Doris Flink Connector | **1.18-24.0.1** | 写入 Doris，Checkpoint 触发 Stream Load |
-| Apache Doris | **2.1.11**（单 FE 单 BE） | OLAP 存储与查询，承载四层数仓 |
+| Apache Doris | **2.1.11**（单 FE 单 BE） | OLAP 存储与查询，承载五层数仓 |
 | Apache Kafka | **3.7.1**（KRaft 单节点） | 埋点日志消息队列 |
 | MySQL | **8.0.36** | 业务库（OLTP 源），binlog `ROW` + `FULL` |
 | Docker Desktop / Engine | **4.97.0 / 29.9.2** | 环境编排，profile 分层启动 |
@@ -168,7 +171,7 @@ flowchart LR
 │   └── flink/lib/         # 四个 connector jar，由脚本下载（gitignore）
 ├── sql/
 │   ├── mysql/             # 业务库建表 01-schema + 验收 02-verify
-│   └── doris/             # 四层建表 01/03/05/07 + 刷新 08 + 验收 02/06/09
+│   └── doris/             # 五层建表 01 ODS/03 DIM/05 DWD/06 DWS/08 ADS + 维度装载 04 + 刷新 09 + 验收 02/07/10
 ├── flink/sql/             # Flink SQL 作业，按分层编号
 ├── scripts/               # 一键起停 / 装载 / 埋点 / jar / 作业提交 / 健康度 / 改数验收 / 延迟采样
 ├── dashboard/             # 实时大屏：静态页 + Python 查询代理 + 四档 ADS 刷新
@@ -193,7 +196,7 @@ flowchart LR
 | 文档 | 内容 |
 | --- | --- |
 | [docs/01-架构设计.md](docs/01-架构设计.md) | 链路设计、时间语义、幂等与一致性、资源预算 |
-| [docs/02-数仓分层模型.md](docs/02-数仓分层模型.md) | 四层表设计、粒度、主键、Doris 表模型选型 |
+| [docs/02-数仓分层模型.md](docs/02-数仓分层模型.md) | 五层表设计（ODS / DIM / DWD / DWS / ADS）、粒度、主键、Doris 表模型选型 |
 | [docs/03-指标口径.md](docs/03-指标口径.md) | 核心指标定义与易错点 |
 | [docs/04-环境搭建.md](docs/04-环境搭建.md) | 版本矩阵、兼容性链路、宿主机准备、已知坑 |
 | [docs/05-实施路线图.md](docs/05-实施路线图.md) | 九阶段排期、每阶段验收标准、当前进度 |
@@ -217,7 +220,7 @@ flowchart LR
 - [x] MySQL 业务库建表与 Olist 数据装载（155 万行，九表 diff 全 0）
 - [x] Flink CDC 接入 ODS（9 张表全量 + 增量，端到端 3.8s）
 - [x] 埋点生成脚本与去重验证（3% 重复注入，唯一键吃干净）
-- [x] DWD 明细层（交易宽表 112,650 行 / 行为清洗 / SCD2 拉链维表）
+- [x] DIM 维度层（5 张维表：卖家 / 邮编 / 日历全量覆盖 + 商品 / 用户 SCD2 拉链）
 - [x] DWS 汇总层（分钟 · 小时 · 日共 6 张预聚合表，与 DWD 重算 diff 全 0）
 - [x] ADS 应用层（7 张表，Doris 侧全量刷新）
 - [x] 脏数据注入与指标基线对照（3,001 条 + 3% 重复 / 5% 乱序，三层都不被污染）

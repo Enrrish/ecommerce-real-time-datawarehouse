@@ -1,14 +1,14 @@
 -- =============================================================================
--- 09-ads-verify.sql —— P6 验收：ADS 7 张表 vs 上游重算
+-- 10-ads-verify.sql —— P6 验收：ADS 7 张表 vs 上游重算
 -- -----------------------------------------------------------------------------
 -- 执行：MSYS_NO_PATHCONV=1 docker exec -i rt-doris-fe \
---         mysql -h127.0.0.1 -P9030 -uroot < sql/doris/09-ads-verify.sql
+--         mysql -h127.0.0.1 -P9030 -uroot < sql/doris/10-ads-verify.sql
 --
 -- 验收标准：**第一节到第六节、第十一节的所有 diff 必须是 0**。
 -- 第七、八、九节是「预期不等」的项，不判 diff，只把数字并排列出来，
 -- 用来说明口径差异是设计使然，不是算错了。
 --
--- 与 06-dws-verify.sql 的分工：
+-- 与 07-dws-verify.sql 的分工：
 --   06 验的是「DWS 与 DWD 明细重算一致」—— 证明聚合没算错；
 --   09 验的是「ADS 与 DWS/DWD 一致」+「派生指标定义正确」—— 证明 ADS 没算错。
 -- 两份都要在改链路后跑，缺一不可：ADS 错了但 DWS 对，只跑 06 是发现不了的。
@@ -257,7 +257,7 @@ UNION ALL SELECT 'DWD COUNT(DISTINCT order_id)', COUNT(DISTINCT order_id) FROM d
 -- -----------------------------------------------------------------------------
 -- 十、链路健康度：8 个指标必须齐全，级别只能是 ok/warn/critical
 -- -----------------------------------------------------------------------------
--- 这张表由 scripts/collect-pipeline-health.sh 旁路采集，不在 08-ads-refresh.sql
+-- 这张表由 scripts/collect-pipeline-health.sh 旁路采集，不在 09-ads-refresh.sql
 -- 里刷 —— 因为它的数据源跨 Doris / Flink / Kafka 三个系统。
 SELECT '10. 链路健康度指标完整性' AS `校验项`;
 SELECT metric_group AS `分组`, metric_key, metric_name, metric_value, metric_unit, metric_level

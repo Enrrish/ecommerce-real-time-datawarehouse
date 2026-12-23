@@ -1,8 +1,8 @@
 -- =============================================================================
--- 08-ads-refresh.sql —— ADS 刷新（幂等，可随时重跑）
+-- 09-ads-refresh.sql —— ADS 刷新（幂等，可随时重跑）
 -- -----------------------------------------------------------------------------
 -- 执行：MSYS_NO_PATHCONV=1 docker exec -i rt-doris-fe \
---         mysql -h127.0.0.1 -P9030 -uroot < sql/doris/08-ads-refresh.sql
+--         mysql -h127.0.0.1 -P9030 -uroot < sql/doris/09-ads-refresh.sql
 --
 -- =============================================================================
 -- 为什么用 INSERT OVERWRITE 而不是 INSERT INTO
@@ -239,7 +239,7 @@ GROUP BY `order_id`;
 --
 -- 坐标那段的 `BETWEEN -34 AND 6 AND lng BETWEEN -74 AND -34` 不是随手写的数字，
 -- 是巴西的经纬度边界。dim_geo 里有 11 个越界点（PA 的纬度跑到北纬 22 度、
--- PR 的经纬度串了位），不过滤的话这几州的中心点会被拉到海里。详见 07-ads.sql
+-- PR 的经纬度串了位），不过滤的话这几州的中心点会被拉到海里。详见 08-ads.sql
 -- 第 7 张表的注释。
 INSERT OVERWRITE TABLE `ads_region_map_1d`
 SELECT

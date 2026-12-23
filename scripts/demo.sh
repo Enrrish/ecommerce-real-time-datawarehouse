@@ -14,7 +14,7 @@
 #   2. 建 Kafka topic（3 分区）—— 不建也能跑，但 Kafka 会自动建成 1 分区，
 #      漏斗的会话归因和 dup/late 抽样的分区假设全部失效，而且**不报错**
 #   3. 确认业务库有数据（155 万行 Olist）
-#   4. 建 Doris 库表（01 ODS → 03 DWD → 05 DWS → 07 ADS，全部 IF NOT EXISTS）
+#   4. 建 Doris 库表（01 ODS → 03 DIM → 05 DWD → 06 DWS → 08 ADS，全部 IF NOT EXISTS）
 #   5. 提 Flink 作业：先补两个「一次性」作业（宽表 / 日粒度），再提 4 个常驻作业
 #   6. 起大屏
 #
@@ -183,9 +183,10 @@ fi
 # ---------------------------------------------------------------------------
 step "[4/6] 建 Doris 库表"
 # ---------------------------------------------------------------------------
-# 顺序固定：01 建库 + ODS，03/05/07 依次建 DWD / DWS / ADS。
-# 07 依赖 05 的表（ADS 刷新要读 DWS），跑反了不会报错，只会让刷新扫空表。
-for f in 01-ods 03-dwd 05-dws 07-ads; do
+# 顺序固定：01 建库 + ODS，03/05/06/08 依次建 DIM / DWD / DWS / ADS。
+# 08 依赖 06 的表（ADS 刷新要读 DWS），跑反了不会报错，只会让刷新扫空表。
+# 维度数据由 04-dim-load.sql 批处理装载，不在建表步骤内，见 docs/05 P4。
+for f in 01-ods 03-dim 05-dwd 06-dws 08-ads; do
   echo "    sql/doris/$f.sql"
   doris_file "sql/doris/$f.sql" || die "$f.sql 执行失败"
 done

@@ -95,7 +95,7 @@ python scripts/gen_user_events.py --live 2 --sessions 3   # 每 2 秒新开 3 �
 | `today` | 1 s | `INSERT INTO ads_realtime_overview` where `dt = CURDATE()` | 只覆盖今天那 1 行，毫秒级。60 s 的全量档等不起 P7 验收 |
 | `funnel` | 2 s | `INSERT OVERWRITE ads_funnel_1d`（从 `dwd_user_event_clean` 重算） | 埋点链路是活的，且单表只有 8 行 |
 | `health` | 15 s | `scripts/collect-pipeline-health.sh` | 要跨 Flink / Kafka / Doris 三处采集，单次约 3 s |
-| `full` | 60 s | `sql/doris/08-ads-refresh.sql` 全量 7 张表 | 8.8 万 + 9.9 万行，刷一次 2.6 s。交易数据是历史回放，本来就不变 |
+| `full` | 60 s | `sql/doris/09-ads-refresh.sql` 全量 7 张表 | 8.8 万 + 9.9 万行，刷一次 2.6 s。交易数据是历史回放，本来就不变 |
 
 刷新写两张表，冲突关系不一样，所以是**两把锁**而不是一把：
 
